@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body %}
+<div style="max-width:800px; margin:30px auto;">
+  <h2>🛒 Your Cart</h2>
+  {% if cart %}
+    <table style="width:100%; border-collapse: collapse;">
+      <tr style="background:#f8f9fa;">
+        <th style="padding:10px; border:1px solid #ddd;">Item</th>
+        <th style="padding:10px; border:1px solid #ddd;">Price</th>
+        <th style="padding:10px; border:1px solid #ddd;">Quantity</th>
+        <th style="padding:10px; border:1px solid #ddd;">Subtotal</th>
+        <th style="padding:10px; border:1px solid #ddd;">Action</th>
+      </tr>
+      {% for id, item in cart.items %}
+        <tr>
+          <td style="padding:10px; border:1px solid #ddd;">{{ item.name }}</td>
+          <td style="padding:10px; border:1px solid #ddd;">${{ item.price }}</td>
+          <td style="padding:10px; border:1px solid #ddd;">{{ item.quantity }}</td>
+          <td style="padding:10px; border:1px solid #ddd;">${{ item.price|floatformat:2|add:item.quantity|floatformat:2 }}</td>
+          <td style="padding:10px; border:1px solid #ddd;">
+            <form method="post" action="{% url 'remove_from_cart' id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+    <h4 style="margin-top:20px;">Total: ${{ total }}</h4>
+
+    <!-- ✅ Buy Now button -->
+    <form method="post" action="{% url 'checkout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success btn-lg mt-3">Buy Now</button>
+    </form>
+
+  {% else %}
+    <p>Your cart is empty.</p>
+  {% endif %}
+</div>
+{% endblock body %}
